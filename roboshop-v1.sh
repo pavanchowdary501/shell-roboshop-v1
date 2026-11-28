@@ -50,4 +50,6 @@ do
                 }
             ]
     }'
+
+    echo "Update R53 Record for $instance"
 done
