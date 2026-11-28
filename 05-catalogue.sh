@@ -58,7 +58,7 @@ curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/robosho
 validate $? "Downloading catalogue"
 
 cd /app
-unzip /tmp/catalogue.zip &>> $logs_file
+unzip -o /tmp/catalogue.zip &>> $logs_file
 validate $? "unziping catalogue"
 
 npm install &>> $logs_file
@@ -71,6 +71,12 @@ systemctl daemon-reload &>> $logs_file
 systemctl enable catalogue &>> $logs_file
 systemctl start catalogue &>> $logs_file
 validate $? " Starting and enableing catalogue"
+
+cp "$scripts_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
+validate $? "Adding mongo repo"
+
+dnf install mongodb-mongosh -y
+validate $? "Installing mongoDB Client"
 
 echo "$(timestamp) [INFO] script completed in $SECONDS"
 echo "$(timestamp) [INFO] ======= Script completed Execution ========" | tee -a $logs_file
