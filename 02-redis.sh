@@ -46,4 +46,4 @@ systemctl start redis
 validate $? "enable and start Redis"
 
 echo "$(timestamp) [INFO] script completed in $SECONDS"
-echo "$(timestamp) [INFO] ======= Script started Execution ========" | tee -a $logs_file
+echo "$(timestamp) [INFO] ======= Script completed Execution ========" | tee -a $logs_file
