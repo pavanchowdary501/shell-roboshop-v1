@@ -33,9 +33,15 @@ validate $? "Adding mongo repo"
 dnf install mongodb-org -y
 validate $? "Install Mongo DB"
 
-systemctl enable mongod
-systemctl start mongod
+systemctl enable mongod &>> $logs_file
+systemctl start mongod &>> $logs_file
 
 validate $? "Enable and start MongoDB"
 
 
+sed -i 's/127.0.0.1/0.0.0.0/g' /etc/mongod.conf
+
+validate $? "Updating remote connections to Mongo DB"
+
+systemctl restart mongodb
+validate $? "resating mongo DB"
