@@ -65,7 +65,9 @@ sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/catalogue.service"
 cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
+validate $? "daemon-reload catalogue"
 systemctl enable catalogue &>> $logs_file
+validate $? "enable catalogue catalogue"
 systemctl start catalogue &>> $logs_file
 validate $? "Starting and enabling catalogue"
 
