@@ -4,6 +4,7 @@ user_id=$(id -u)
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
 domain_name="bommineni.store"
+scripts_dir=$(dirname "$(realpath "$0")")
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
@@ -57,14 +58,13 @@ curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/robosho
 validate $? "Downloading catalogue"
 
 cd /app
-unzip /tmp/catalogue.zip
+unzip /tmp/catalogue.zip &>> $logs_file
 validate $? "unziping catalogue"
 
-cd /app
 npm install &>> $logs_file
 validate $? "installing dependencys"
 
-sed -i "s/DOMAIN_NAME/$domain_name" catalogue.service
+sed -i "s/DOMAIN_NAME/$domain_name" "$scripts_dir/catalogue.service"
 cp catalogue.service /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
