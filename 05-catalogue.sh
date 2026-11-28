@@ -51,6 +51,9 @@ else
     echo -e echo "$(timestamp) [INFO] System user already exist....${Y}SKIPPING${N}"
 fi
 
+rm -rf /app
+validate $? "Removing old code"
+
 mkdir -p /app
 validate $? "Creating app directory"
 
@@ -58,7 +61,7 @@ curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/robosho
 validate $? "Downloading catalogue"
 
 cd /app
-unzip -o /tmp/catalogue.zip &>> $logs_file
+unzip /tmp/catalogue.zip &>> $logs_file
 validate $? "unziping catalogue"
 
 npm install &>> $logs_file
