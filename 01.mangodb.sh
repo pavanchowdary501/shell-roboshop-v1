@@ -43,5 +43,5 @@ sed -i 's/127.0.0.1/0.0.0.0/g' /etc/mongod.conf
 
 validate $? "Updating remote connections to Mongo DB"
 
-systemctl restart mongodb
+systemctl restart mongod
 validate $? "resating mongo DB"
