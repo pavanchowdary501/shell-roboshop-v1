@@ -3,6 +3,7 @@
 user_id=$(id -u)
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
+domain_name="bommineni.store"
 R="\e[31m"
 G="\e[32m"
 Y="\e[33m"
@@ -46,7 +47,30 @@ useradd --system --home /app --shell /sbin/nologin --comment "roboshop system us
 validate $? "Creating system user"
 
 else
-    echo -e "System user already exist....${Y}SKIPPING${N}"
+    echo -e echo "$(timestamp) [INFO] System user already exist....${Y}SKIPPING${N}"
 fi
+
+mkdir -p /app
+validate $? "Creating app directory"
+
+curl -L -o /tmp/catalogue.zip https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip &>> $logs_file
+validate $? "Downloading catalogue"
+
+cd /app
+unzip /tmp/catalogue.zip
+validate $? "unziping catalogue"
+
+cd /app
+npm install &>> $logs_file
+validate $? "installing dependencys"
+
+sed -i "s/DOMAIN_NAME/$domain_name" catalogue.service
+cp catalogue.service /etc/systemd/system/catalogue.service
+
+systemctl daemon-reload &>> $logs_file
+systemctl enable catalogue &>> $logs_file
+systemctl start catalogue &>> $logs_file
+validate $? " Starting and enableing catalogue"
+
 echo "$(timestamp) [INFO] script completed in $SECONDS"
 echo "$(timestamp) [INFO] ======= Script completed Execution ========" | tee -a $logs_file
