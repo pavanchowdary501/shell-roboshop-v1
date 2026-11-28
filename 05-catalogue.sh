@@ -11,44 +11,38 @@ Y="\e[33m"
 N="\e[0m"
 
 if [ $user_id -ne 0 ]; then
-    echo "Please run thisnacript with sudo access..."
+    echo "Please run this script with sudo access.."
     exit 1
 fi
 
 mkdir -p $logs_folder
 
-#echo "Script started execution at $(date +"%F %T")" &>> $logs_file
-
 timestamp(){
-    date +"%F %T"
+    date "+%F %T" 
 }
 
 validate(){
     if [ $1 -ne 0 ]; then
-        echo -e "$(timestamp) [ERROR] ${2}..${R}Failed${N}" | tee -a $logs_file
+        echo -e "$(timestamp) [ERROR] ${2}..${R}FAILED${N}" | tee -a $logs_file
         exit 1
     else
-        echo  -e "$(timestamp) [INFO] {$2}.. ${G}Success${N}" | tee -a $logs_file
-     fi
+        echo -e "$(timestamp) [INFO] ${2}..${G}SUCCESS${N}" | tee -a $logs_file
+    fi
 }
 
-echo "$(timestamp) [INFO] ======= Script started Execution ========" | tee -a $logs_file
+echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_file
 
 dnf module disable nodejs -y &>> $logs_file
 dnf module enable nodejs:24 -y &>> $logs_file
 dnf install nodejs -y &>> $logs_file
-
-validate $? "installinf nodjs 24"
+validate $? "Installing nodejs 24"
 
 id roboshop &>> $logs_file
 if [ $? -ne 0 ]; then
-
-useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop &>> $logs_file
-
-validate $? "Creating system user"
-
+    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop &>> $logs_file
+    validate $? "Creating system user"
 else
-    echo -e echo "$(timestamp) [INFO] System user already exist....${Y}SKIPPING${N}"
+    echo -e "$(timestamp) [INFO] System user roboshop already exist...${Y}SKIPPING${N}"
 fi
 
 rm -rf /app
@@ -62,26 +56,37 @@ validate $? "Downloading catalogue"
 
 cd /app
 unzip /tmp/catalogue.zip &>> $logs_file
-validate $? "unziping catalogue"
+validate $? "Unzipping catalogue"
 
 npm install &>> $logs_file
-validate $? "installing dependencys"
+validate $? "Installing dependencies"
 
 sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/catalogue.service"
 cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
-validate $? " daemon-reload catalogue"
 systemctl enable catalogue &>> $logs_file
-validate $? "  enableing catalogue"
 systemctl start catalogue &>> $logs_file
-validate $? " Starting catalogue"
+validate $? "Starting and enabling catalogue"
 
 cp "$scripts_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
-validate $? "Adding mongo repo"
+validate $? "Adding Mongo repo"
 
-dnf install mongodb-mongosh -y
-validate $? "Installing mongoDB Client"
+dnf install mongodb-mongosh -y &>> $logs_file
+validate $? "Installing MongoDB Client"
 
-echo "$(timestamp) [INFO] script completed in $SECONDS"
-echo "$(timestamp) [INFO] ======= Script completed Execution ========" | tee -a $logs_file
+product_count=$(mongosh --host "mongodb.$domain_name" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()' 2>> $logs_file)
+validate $? "Connecting to MongoDB"
+
+if [ "$product_count" -eq 0 ]; then
+    mongosh --host "mongodb.$domain_name" </app/db/master-data.js &>> $logs_file
+    validate $? "Loading products"
+else
+    echo -e "$(timestamp) [INFO] Products are already loaded...${Y}SKIPPING${N}"
+fi
+
+systemctl restart catalogue
+validate $? "Restarting Catalogue"
+
+echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
+echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
