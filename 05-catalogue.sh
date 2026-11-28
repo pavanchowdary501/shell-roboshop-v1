@@ -67,13 +67,15 @@ validate $? "unziping catalogue"
 npm install &>> $logs_file
 validate $? "installing dependencys"
 
-sed -i "s/DOMAIN_NAME/$domain_name" "$scripts_dir/catalogue.service"
+sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/catalogue.service"
 cp "$scripts_dir/catalogue.service" /etc/systemd/system/catalogue.service
 
 systemctl daemon-reload &>> $logs_file
+validate $? " daemon-reload catalogue"
 systemctl enable catalogue &>> $logs_file
+validate $? "  enableing catalogue"
 systemctl start catalogue &>> $logs_file
-validate $? " Starting and enableing catalogue"
+validate $? " Starting catalogue"
 
 cp "$scripts_dir/mongo.repo" /etc/yum.repos.d/mongo.repo
 validate $? "Adding mongo repo"
