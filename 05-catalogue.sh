@@ -46,7 +46,7 @@ useradd --system --home /app --shell /sbin/nologin --comment "roboshop system us
 validate $? "Creating system user"
 
 else
-    echo -e "System user already exist....${Y}SKIPPING{N}"
+    echo -e "System user already exist....${Y}SKIPPING${N}"
 fi
 echo "$(timestamp) [INFO] script completed in $SECONDS"
 echo "$(timestamp) [INFO] ======= Script completed Execution ========" | tee -a $logs_file
