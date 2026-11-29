@@ -67,11 +67,13 @@ cd /app
 unzip /tmp/shipping.zip &>> $logs_file
 validate $? "Unzipping shipping"
 
+mvn clean package &>> $logs_file
+validate $? "Installing dependencies"
+
 npm install &>> $logs_file
 validate $? "Installing dependencies"
 
-mvn clean package &>> $logs_file
-validate $? "Installing dependencies"
+
 
 mv target/shipping.jar shipping.jar
 validate $? "Moving shipping"
@@ -85,7 +87,7 @@ dnf install mysql -y &>> $logs_file
 
  validate "Installing mysql client "
 
- 
+
 
 #systemctl unmask catalogue
 #validate $? "unmask catalogue"
