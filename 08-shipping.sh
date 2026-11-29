@@ -84,12 +84,12 @@ if [ -z "$count" ] || [ "$count" -eq 0 ]; then
 else
     echo -e "$(timestamp) [INFO] Master data already loaded...${Y}SKIPPING${N}"
 fi
-mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/master-data.sql
-validate $? "Loading shipping data"
+mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/app-user.sql
+validate $? "Creating APP User"
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable shipping &>> $logs_file
-systemctl restart shipping
+systemctl restart shipping &>> $logs_file
 validate $? "Restarting/Starting shipping"
 
 
