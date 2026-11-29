@@ -78,8 +78,8 @@ dnf install mysql -y &>> $logs_file
 validate $? "Installing MySQL client"
 
 
-# mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/master-data.sql
-# validate $? "Loading shipping data"
+mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/master-data.sql
+validate $? "Loading shipping data"
 
 systemctl daemon-reload &>> $logs_file
 systemctl enable shipping &>> $logs_file
