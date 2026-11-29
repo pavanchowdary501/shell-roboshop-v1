@@ -3,7 +3,7 @@
 user_id=$(id -u)
 logs_folder="/var/log/roboshop"
 logs_file="${logs_folder}/${0}.log"
-domain_name="bommineni.store"
+domain_name="daws92s.store"
 scripts_dir=$(dirname "$(realpath "$0")")
 R="\e[31m"
 G="\e[32m"
@@ -34,17 +34,15 @@ echo "$(timestamp) [INFO] ==== Script started Execution =====" | tee -a $logs_fi
 
 dnf module enable maven:3.9 -y &>> $logs_file
 dnf install maven java-25-openjdk-devel -y &>> $logs_file
-validate $? "Installing Java and Meven"
+validate $? "Installing Java and Maven"
 
 alternatives --set java "/usr/lib/jvm/java-25-openjdk/bin/java"
-validate $? "Setting java 25 as default"
-
+validate $? "Setting Java 25 as default Java version"
 
 echo "export JAVA_HOME=$(dirname $(dirname $(readlink -f /usr/bin/java)))" > /etc/profile.d/java.sh
 source /etc/profile.d/java.sh
 echo $JAVA_HOME
-validate $? "Setting JAVa_Home for maven"
-
+validate $? "Setting JAVA_HOME for maven"
 
 id roboshop &>> $logs_file
 if [ $? -ne 0 ]; then
@@ -71,32 +69,30 @@ mvn clean package &>> $logs_file
 validate $? "Installing dependencies"
 
 mv target/shipping.jar shipping.jar
-validate $? "Moving shipping"
+validate $? "Moving shipping.jar file"
 
 sed -i "s/DOMAIN_NAME/$domain_name/g" "$scripts_dir/shipping.service"
 cp "$scripts_dir/shipping.service" /etc/systemd/system/shipping.service
 
-validate $? "Copying shipping service file"
-
 dnf install mysql -y &>> $logs_file
+validate $? "Installing MySQL client"
 
- validate "Installing mysql client "
+count=$(mysql -h "mysql.$domain_name" -u root -pRoboShop@1 -N -B -e "SELECT COUNT(*) FROM cities.cities;" 2>> $logs_file )
+if [ -z "$count" ] || [ "$count" -eq 0 ]; then
+    mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/master-data.sql
+    validate $? "Loading shipping data"
+else
+    echo -e "$(timestamp) [INFO] Master data already loaded...${Y}SKIPPING${N}"
+fi
 
+mysql -h "mysql.$domain_name" -uroot -pRoboShop@1 < /app/db/app-user.sql
+validate $? "Creating APP user"
 
-
-#systemctl unmask catalogue
-#validate $? "unmask catalogue"
 systemctl daemon-reload &>> $logs_file
-validate $? "daemon-reload shipping"
 systemctl enable shipping &>> $logs_file
-validate $? "enable shipping"
-systemctl start shipping &>> $logs_file
-validate $? "Starting and enabling shipping"
-
-
-
 systemctl restart shipping
-validate $? "Restarting shipping"
+validate $? "Restarting/Starting shipping"
+
 
 echo "$(timestamp) [INFO] Script completed in $SECONDS seconds"
 echo "$(timestamp) [INFO] ==== Script completed Execution =====" | tee -a $logs_file
