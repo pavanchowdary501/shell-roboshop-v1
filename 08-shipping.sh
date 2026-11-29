@@ -70,11 +70,6 @@ validate $? "Unzipping shipping"
 mvn clean package &>> $logs_file
 validate $? "Installing dependencies"
 
-npm install &>> $logs_file
-validate $? "Installing dependencies"
-
-
-
 mv target/shipping.jar shipping.jar
 validate $? "Moving shipping"
 
